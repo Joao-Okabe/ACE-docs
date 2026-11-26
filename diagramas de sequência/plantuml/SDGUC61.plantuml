@@ -1,0 +1,28 @@
+
+@startuml UC61
+title UC61 - Importar arquivos CSV
+
+actor "Escola / Equipe" as Escola
+boundary "Tela ImportacaoCSV" as Tela
+control "ImportacaoCSVController" as Controller
+control "ImportacaoCSVService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Acessa importação de CSV
+Tela --> Escola : Exibe opção de envio de arquivo
+Escola -> Tela : Seleciona e envia arquivo CSV
+Tela -> Controller : importarCSV(arquivoCSV)
+Controller -> Service : processarArquivo(arquivoCSV)
+Service -> Service : Verificar formato e estrutura do CSV
+alt Arquivo inválido
+    Service --> Controller : Erros de formato ou conteúdo
+    Controller --> Tela : Exibe erros encontrados
+else Arquivo válido
+    Service -> Service : Interpretar registros do arquivo
+    Service -> Banco : salvarImportacaoTemporaria(registros)
+    Banco --> Service : Importação temporária registrada
+    Service --> Controller : Prévia dos registros e inconsistências
+    Controller --> Tela : Exibe prévia para conferência
+end
+
+@enduml

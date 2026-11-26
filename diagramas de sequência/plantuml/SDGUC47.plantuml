@@ -1,0 +1,30 @@
+@startuml UC47
+title UC47 - Registrar arbitragem
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Arbitragem" as Tela
+control "ArbitragemController" as Controller
+control "ArbitragemService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa o registro de arbitragem da partida
+Tela -> Controller : consultarPartida(idPartida)
+Controller -> Service : buscarPartida(idPartida)
+Service -> Banco : buscarPartida(idPartida)
+Banco --> Service : Dados da partida
+Service --> Controller : Dados da partida
+Controller --> Tela : Exibe partida e formulário de arbitragem
+Administrador -> Tela : Informa árbitros e funções
+Tela -> Controller : registrarArbitragem(dadosArbitragem)
+Controller -> Service : validarArbitragem(dadosArbitragem)
+alt Dados inválidos ou partida inexistente
+    Service --> Controller : Erro de validação
+    Controller --> Tela : Exibe mensagem de erro
+else Dados válidos
+    Service -> Banco : inserirArbitragem(dadosArbitragem)
+    Banco --> Service : Arbitragem registrada
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma registro
+end
+
+@enduml

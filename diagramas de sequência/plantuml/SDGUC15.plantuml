@@ -1,0 +1,22 @@
+@startuml UC15
+title UC15 - Consultar estatísticas do atleta
+
+actor "Aluno / Atleta" as Atleta
+boundary "Tela Estatistica" as Tela
+control "EstatisticaController" as Controller
+control "EstatisticaService" as Service
+database PostgreSQL as Banco
+
+Aluno -> Tela : Acessa estatísticas individuais
+Tela -> Controller : consultarEstatisticas(idAluno)
+Controller -> Service : calcularEstatisticas(idAluno)
+Service -> Banco : buscarDadosDePartidas(idAluno)
+Banco --> Service : Partidas e resultados
+Service -> Banco : buscarPontuacoesEFaltas(idAluno)
+Banco --> Service : Pontuações e faltas
+Service -> Service : Calcular indicadores do atleta
+Service --> Controller : Estatísticas consolidadas
+Controller --> Tela : Exibe estatísticas
+Tela --> Aluno : Apresenta desempenho esportivo
+
+@enduml

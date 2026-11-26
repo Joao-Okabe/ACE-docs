@@ -1,0 +1,26 @@
+@startuml UC52
+title UC52 - Consultar histórico de partidas
+
+actor "Escola / Equipe" as Escola
+boundary "Tela HistoricoPartidas" as Tela
+control "HistoricoPartidasController" as Controller
+control "HistoricoPartidasService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Acessa histórico de partidas
+Tela --> Escola : Exibe filtros de consulta
+Escola -> Tela : Informa período, competição ou equipe
+Tela -> Controller : consultarHistoricoPartidas(filtros)
+Controller -> Service : consultarHistorico(filtros)
+Service -> Banco : buscarPartidas(filtros)
+alt Partidas encontradas
+    Banco --> Service : Lista de partidas
+    Service --> Controller : Histórico de partidas
+    Controller --> Tela : Exibe partidas encontradas
+else Nenhuma partida encontrada
+    Banco --> Service : Lista vazia
+    Service --> Controller : Histórico vazio
+    Controller --> Tela : Informa ausência de registros
+end
+
+@enduml

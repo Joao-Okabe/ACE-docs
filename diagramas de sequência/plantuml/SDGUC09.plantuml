@@ -1,0 +1,26 @@
+@startuml UC09
+title UC09 - Consultar aluno/atleta
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Aluno" as Tela
+control "AlunoController" as Controller
+control "AlunoService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa consulta de alunos
+Tela --> Administrador : Exibe filtros de pesquisa
+Administrador -> Tela : Informa filtros de consulta
+Tela -> Controller : consultarAluno(filtros)
+Controller -> Service : consultar(filtros)
+Service -> Banco : buscarAlunos(filtros)
+alt Existem alunos correspondentes
+    Banco --> Service : Lista de alunos
+    Service --> Controller : Resultado da consulta
+    Controller --> Tela : Exibe alunos encontrados
+else Nenhum aluno encontrado
+    Banco --> Service : Lista vazia
+    Service --> Controller : Nenhum resultado
+    Controller --> Tela : Exibe mensagem de não encontrado
+end
+
+@enduml

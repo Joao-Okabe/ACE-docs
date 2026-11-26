@@ -1,0 +1,27 @@
+@startuml UC62
+title UC62 - Confirmar importação
+
+actor "Escola / Equipe" as Escola
+boundary "Tela ImportacaoCSV" as Tela
+control "ImportacaoCSVController" as Controller
+control "ImportacaoCSVService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Solicita confirmação da importação
+Tela -> Controller : confirmarImportacao(idImportacao)
+Controller -> Service : validarImportacao(idImportacao)
+Service -> Banco : buscarImportacaoTemporaria(idImportacao)
+Banco --> Service : Registros e inconsistências
+alt Existem erros que impedem a importação
+    Service --> Controller : Importação não pode ser confirmada
+    Controller --> Tela : Exibe inconsistências pendentes
+else Importação válida
+    Service -> Banco : gravarRegistrosImportados(idImportacao)
+    Banco --> Service : Registros importados
+    Service -> Banco : finalizarImportacao(idImportacao)
+    Banco --> Service : Importação confirmada
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma importação
+end
+
+@enduml

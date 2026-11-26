@@ -1,0 +1,20 @@
+@startuml UC53
+title UC53 - Visualizar classificação
+
+actor "Escola / Equipe" as Escola
+boundary "Tela Classificacao" as Tela
+control "ClassificacaoController" as Controller
+control "ClassificacaoService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Solicita classificação da competição
+Tela -> Controller : visualizarClassificacao(idCompeticao)
+Controller -> Service : calcularClassificacao(idCompeticao)
+Service -> Banco : buscarResultadosDaCompeticao(idCompeticao)
+Banco --> Service : Resultados das partidas
+Service -> Service : Aplicar critérios de classificação
+Service --> Controller : Classificação ordenada
+Controller --> Tela : Exibe classificação
+Tela --> Escola : Apresenta equipes e posições
+
+@enduml

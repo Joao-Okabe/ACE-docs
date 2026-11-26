@@ -1,0 +1,30 @@
+@startuml UC63
+title UC63 - Editar dados importados
+
+actor "Escola / Equipe" as Escola
+boundary "Tela ImportacaoCSV" as Tela
+control "ImportacaoCSVController" as Controller
+control "ImportacaoCSVService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Acessa os dados da importação
+Tela -> Controller : consultarDadosImportados(idImportacao)
+Controller -> Service : buscarDadosImportados(idImportacao)
+Service -> Banco : buscarRegistrosImportados(idImportacao)
+Banco --> Service : Registros importados
+Service --> Controller : Dados para edição
+Controller --> Tela : Exibe registros importados
+Escola -> Tela : Altera os dados necessários
+Tela -> Controller : editarDadosImportados(dadosEdicao)
+Controller -> Service : validarEdicao(dadosEdicao)
+alt Dados inválidos
+    Service --> Controller : Erros de validação
+    Controller --> Tela : Exibe inconsistências
+else Dados válidos
+    Service -> Banco : atualizarDadosImportados(dadosEdicao)
+    Banco --> Service : Dados atualizados
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma edição
+end
+
+@enduml

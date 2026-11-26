@@ -1,0 +1,42 @@
+
+@startuml UC57
+title UC57 - Criar ranking por escolas
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela RankingEscolas" as Tela
+control "RankingEscolasController" as Controller
+control "RankingEscolasService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa a opção de criar ranking
+Tela --> Administrador : Exibe opções de configuração do ranking
+
+Administrador -> Tela : Informa competição e critérios de pontuação
+Tela -> Controller : criarRanking(dadosRanking)
+Controller -> Service : validarConfiguracao(dadosRanking)
+
+alt Configuração inválida
+    Service --> Controller : Erros de validação
+    Controller --> Tela : Exibe mensagens de erro
+    Tela --> Administrador : Solicita correção dos dados
+else Configuração válida
+    Service -> Banco : buscarDesempenhoDasEscolas(dadosRanking)
+    Banco --> Service : Resultados e pontuações das escolas
+
+    alt Não existem resultados disponíveis
+        Service --> Controller : Dados insuficientes para gerar ranking
+        Controller --> Tela : Exibe mensagem de ausência de resultados
+        Tela --> Administrador : Informa que não foi possível criar o ranking
+    else Existem resultados disponíveis
+        Service -> Service : Calcular pontuação de cada escola
+        Service -> Service : Ordenar escolas conforme critérios definidos
+        Service -> Banco : salvarRanking(rankingGerado)
+        Banco --> Service : Ranking registrado
+
+        Service --> Controller : Ranking criado com sucesso
+        Controller --> Tela : Confirma criação do ranking
+        Tela --> Administrador : Exibe ranking gerado
+    end
+end
+
+@enduml

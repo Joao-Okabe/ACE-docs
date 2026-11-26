@@ -1,0 +1,20 @@
+@startuml UC58
+title UC58 - Visualizar ranking por equipe
+
+actor "Escola / Equipe" as Escola
+boundary "Tela RankingEquipes" as Tela
+control "RankingEquipesController" as Controller
+control "RankingEquipesService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Solicita ranking por equipe
+Tela -> Controller : visualizarRankingEquipes(filtros)
+Controller -> Service : obterRankingEquipes(filtros)
+Service -> Banco : buscarDesempenhoDasEquipes(filtros)
+Banco --> Service : Resultados e pontuações das equipes
+Service -> Service : Ordenar equipes conforme critérios
+Service --> Controller : Ranking por equipe
+Controller --> Tela : Exibe ranking
+Tela --> Escola : Apresenta classificação das equipes
+
+@enduml

@@ -1,0 +1,21 @@
+
+@startuml UC56
+title UC56 - Visualizar ranking das escolas
+
+actor "Escola / Equipe" as Escola
+boundary "Tela RankingEscolas" as Tela
+control "RankingEscolasController" as Controller
+control "RankingEscolasService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Solicita ranking das escolas
+Tela -> Controller : visualizarRankingEscolas(filtros)
+Controller -> Service : obterRankingEscolas(filtros)
+Service -> Banco : buscarDesempenhoDasEscolas(filtros)
+Banco --> Service : Resultados e pontuações por escola
+Service -> Service : Ordenar escolas conforme critérios
+Service --> Controller : Ranking das escolas
+Controller --> Tela : Exibe ranking
+Tela --> Escola : Apresenta posições das escolas
+
+@enduml

@@ -1,0 +1,25 @@
+@startuml UC14
+title UC14 - Validar documentação dos atletas
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Documento" as Tela
+control "DocumentoController" as Controller
+control "DocumentoService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa a fila de documentos pendentes
+Tela -> Controller : listarDocumentosPendentes()
+Controller -> Service : listarPendentes()
+Service -> Banco : buscarDocumentosPendentes()
+Banco --> Service : Documentos pendentes
+Service --> Controller : Lista de documentos
+Controller --> Tela : Exibe documentos para análise
+Administrador -> Tela : Seleciona documento e informa decisão
+Tela -> Controller : validarDocumentacao(idDocumento, decisao)
+Controller -> Service : validar(idDocumento, decisao)
+Service -> Banco : atualizarStatusDocumento(idDocumento, decisao)
+Banco --> Service : Status atualizado
+Service --> Controller : Validação registrada
+Controller --> Tela : Exibe confirmação da validação
+
+@enduml

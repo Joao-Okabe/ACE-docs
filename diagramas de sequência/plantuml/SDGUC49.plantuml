@@ -1,0 +1,25 @@
+@startuml UC49
+title UC49 - Registrar pontuação
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Pontuacao" as Tela
+control "PontuacaoController" as Controller
+control "PontuacaoService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa o registro de pontuação
+Tela --> Administrador : Exibe partida e participantes
+Administrador -> Tela : Informa atleta, equipe e pontuação
+Tela -> Controller : registrarPontuacao(dadosPontuacao)
+Controller -> Service : validarPontuacao(dadosPontuacao)
+alt Dados inválidos
+    Service --> Controller : Erros de validação
+    Controller --> Tela : Exibe mensagem de erro
+else Dados válidos
+    Service -> Banco : inserirPontuacao(dadosPontuacao)
+    Banco --> Service : Pontuação registrada
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma registro da pontuação
+end
+
+@enduml

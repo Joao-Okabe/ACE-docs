@@ -1,0 +1,36 @@
+@startuml UC11
+title UC11 - Excluir aluno/atleta
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Aluno" as Tela
+control "AlunoController" as Controller
+control "AlunoService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa a opção de exclusão
+Tela --> Administrador : Solicita identificação do aluno
+Administrador -> Tela : Seleciona aluno e confirma exclusão
+Tela -> Controller : excluirAluno(idAluno)
+Controller -> Service : excluir(idAluno)
+Service -> Banco : buscarAluno(idAluno)
+alt Aluno não encontrado
+    Banco --> Service : Registro inexistente
+    Service --> Controller : Aluno não encontrado
+    Controller --> Tela : Exibe mensagem de erro
+else Aluno encontrado
+    Banco --> Service : Dados do aluno
+    Service -> Banco : verificarVinculosAtivos(idAluno)
+    alt Existem vínculos que impedem exclusão
+        Banco --> Service : Vínculos encontrados
+        Service --> Controller : Exclusão não permitida
+        Controller --> Tela : Informa que há vínculos ativos
+    else Não existem impedimentos
+        Banco --> Service : Nenhum vínculo impeditivo
+        Service -> Banco : excluirAluno(idAluno)
+        Banco --> Service : Exclusão realizada
+        Service --> Controller : Sucesso
+        Controller --> Tela : Confirma exclusão
+    end
+end
+
+@enduml

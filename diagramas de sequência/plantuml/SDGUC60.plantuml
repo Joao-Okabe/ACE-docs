@@ -1,0 +1,21 @@
+@startuml UC60
+title UC60 - Acompanhar tabelas e classificações dos jogos
+
+actor "Escola / Equipe" as Escola
+boundary "Tela AcompanhamentoJogos" as Tela
+control "AcompanhamentoJogosController" as Controller
+control "AcompanhamentoJogosService" as Service
+database PostgreSQL as Banco
+
+Escola -> Tela : Acessa acompanhamento dos jogos
+Tela -> Controller : acompanharJogos(idCompeticao)
+Controller -> Service : obterDadosAcompanhamento(idCompeticao)
+Service -> Banco : buscarTabelaDePartidas(idCompeticao)
+Banco --> Service : Tabela e calendário de partidas
+Service -> Banco : buscarClassificacao(idCompeticao)
+Banco --> Service : Classificação atual
+Service --> Controller : Tabelas e classificações
+Controller --> Tela : Exibe acompanhamento atualizado
+Tela --> Escola : Apresenta partidas e classificação
+
+@enduml

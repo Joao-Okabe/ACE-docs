@@ -1,0 +1,25 @@
+@startuml UC48
+title UC48 - Registrar resultado de partida
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela ResultadoPartida" as Tela
+control "ResultadoPartidaController" as Controller
+control "ResultadoPartidaService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa o registro de resultado
+Tela --> Administrador : Exibe partidas disponíveis
+Administrador -> Tela : Seleciona partida e informa resultado
+Tela -> Controller : registrarResultado(dadosResultado)
+Controller -> Service : validarResultado(dadosResultado)
+alt Resultado inválido ou partida inexistente
+    Service --> Controller : Erro de validação
+    Controller --> Tela : Exibe mensagem de erro
+else Resultado válido
+    Service -> Banco : atualizarResultado(dadosResultado)
+    Banco --> Service : Resultado registrado
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma registro do resultado
+end
+
+@enduml

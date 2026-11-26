@@ -1,0 +1,29 @@
+@startuml UC08
+title UC08 - Autenticar aluno/atleta
+
+actor "Aluno / Atleta" as Atleta
+boundary "Tela Autenticacao" as Tela
+control "AutenticacaoController" as Controller
+control "AutenticacaoService" as Service
+database PostgreSQL as Banco
+
+Aluno -> Tela : Acessa a tela de autenticação
+Tela --> Aluno : Exibe formulário de acesso
+Aluno -> Tela : Informa email e senha
+Tela -> Controller : autenticarAluno(dadosLogin)
+Controller -> Service : autenticar(dadosLogin)
+Service -> Banco : buscarAlunoPorEmail(email)
+alt Aluno encontrado e senha válida
+    Banco --> Service : Dados do aluno
+    Service -> Service : Validar senha informada
+    Service --> Controller : Autenticação autorizada
+    Controller --> Tela : Confirma acesso e inicia sessão
+    Tela --> Aluno : Exibe área do atleta
+else Aluno não encontrado ou senha inválida
+    Banco --> Service : Nenhum registro ou credencial divergente
+    Service --> Controller : Falha na autenticação
+    Controller --> Tela : Exibe mensagem de acesso inválido
+    Tela --> Aluno : Solicita nova tentativa
+end
+
+@enduml

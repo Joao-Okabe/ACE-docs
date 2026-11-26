@@ -1,0 +1,27 @@
+@startuml UC51
+title UC51 - Emitir súmula da partida
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Sumula" as Tela
+control "SumulaController" as Controller
+control "SumulaService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Solicita emissão da súmula
+Tela -> Controller : emitirSumula(idPartida)
+Controller -> Service : reunirDadosDaPartida(idPartida)
+Service -> Banco : buscarDadosDaPartida(idPartida)
+Banco --> Service : Arbitragem, participantes e ocorrências
+Service -> Banco : buscarResultadoEPontuacoes(idPartida)
+Banco --> Service : Resultado e pontuações
+alt Dados da partida incompletos
+    Service --> Controller : Não é possível emitir a súmula
+    Controller --> Tela : Informa dados pendentes
+else Dados completos
+    Service -> Service : Montar súmula da partida
+    Service --> Controller : Súmula gerada
+    Controller --> Tela : Disponibiliza súmula
+    Tela --> Administrador : Exibe súmula para visualização
+end
+
+@enduml

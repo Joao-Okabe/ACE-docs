@@ -1,0 +1,22 @@
+@startuml UC12
+title UC12 - Consultar histórico esportivo
+
+actor "Aluno / Atleta" as Atleta
+boundary "Tela HistoricoEsportivo" as Tela
+control "HistoricoEsportivoController" as Controller
+control "HistoricoEsportivoService" as Service
+database PostgreSQL as Banco
+
+Aluno -> Tela : Acessa o histórico esportivo
+Tela -> Controller : consultarHistorico(idAluno)
+Controller -> Service : consultarHistorico(idAluno)
+Service -> Banco : buscarParticipacoes(idAluno)
+Banco --> Service : Participações em competições
+Service -> Banco : buscarPartidasEResultados(idAluno)
+Banco --> Service : Partidas e resultados
+Service -> Service : Organizar histórico por data
+Service --> Controller : Histórico esportivo
+Controller --> Tela : Exibe histórico
+Tela --> Aluno : Apresenta participações e resultados
+
+@enduml

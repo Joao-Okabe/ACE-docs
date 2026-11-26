@@ -1,0 +1,20 @@
+@startuml UC16
+title UC16 - Visualizar ranking individual
+
+actor "Aluno / Atleta" as Atleta
+boundary "Tela RankingIndividual" as Tela
+control "RankingIndividualController" as Controller
+control "RankingIndividualService" as Service
+database PostgreSQL as Banco
+
+Aluno -> Tela : Solicita ranking individual
+Tela -> Controller : visualizarRankingIndividual(idAluno)
+Controller -> Service : obterRankingIndividual(idAluno)
+Service -> Banco : buscarClassificacoesIndividuais()
+Banco --> Service : Dados de desempenho dos atletas
+Service -> Service : Ordenar atletas conforme critérios do ranking
+Service --> Controller : Posição e classificação do atleta
+Controller --> Tela : Exibe ranking individual
+Tela --> Aluno : Apresenta posição e critérios
+
+@enduml

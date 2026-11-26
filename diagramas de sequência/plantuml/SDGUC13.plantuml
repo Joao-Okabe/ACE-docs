@@ -1,0 +1,28 @@
+@startuml UC13
+title UC13 - Gerenciar documentos do atleta
+
+actor "Aluno / Atleta" as Atleta
+boundary "Tela Documento" as Tela
+control "DocumentoController" as Controller
+control "DocumentoService" as Service
+database PostgreSQL as Banco
+
+Aluno -> Tela : Acessa gerenciamento de documentos
+Tela --> Aluno : Exibe documentos cadastrados e opções
+Aluno -> Tela : Envia documento ou seleciona documento existente
+Tela -> Controller : gerenciarDocumentos(dadosDocumento)
+Controller -> Service : processarDocumento(dadosDocumento)
+Service -> Service : Validar dados e arquivo recebido
+alt Documento inválido
+    Service --> Controller : Erros de validação
+    Controller --> Tela : Exibe motivo da rejeição
+    Tela --> Aluno : Solicita correção do documento
+else Documento válido
+    Service -> Banco : salvarDocumento(dadosDocumento)
+    Banco --> Service : Documento registrado
+    Service --> Controller : Operação concluída
+    Controller --> Tela : Atualiza lista de documentos
+    Tela --> Aluno : Exibe confirmação
+end
+
+@enduml

@@ -1,0 +1,25 @@
+@startuml UC50
+title UC50 - Registrar faltas e penalidades
+
+actor "Administrador do Sistema" as Administrador
+boundary "Tela Penalidade" as Tela
+control "PenalidadeController" as Controller
+control "PenalidadeService" as Service
+database PostgreSQL as Banco
+
+Administrador -> Tela : Acessa o registro de faltas e penalidades
+Tela --> Administrador : Exibe partida e participantes
+Administrador -> Tela : Informa atleta, tipo e ocorrência
+Tela -> Controller : registrarFaltasPenalidades(dadosPenalidade)
+Controller -> Service : validarOcorrencia(dadosPenalidade)
+alt Dados inválidos
+    Service --> Controller : Erros de validação
+    Controller --> Tela : Exibe mensagem de erro
+else Dados válidos
+    Service -> Banco : inserirOcorrencia(dadosPenalidade)
+    Banco --> Service : Ocorrência registrada
+    Service --> Controller : Sucesso
+    Controller --> Tela : Confirma registro da ocorrência
+end
+
+@enduml
